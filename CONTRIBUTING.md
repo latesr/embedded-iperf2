@@ -37,15 +37,13 @@ Everything written in the repo follows the writing rules of ASD-STE100 Simplifie
 
 ### Commit messages
 
-A commit message says what changes for a user of the code, and why. The diff shows how, and the pull request shows how it was tested.
+A commit message says what changes for a user of the code, and why. The diff shows how.
 
-- The subject line is imperative, and at most 72 characters. A body follows a blank line when the subject does not say why.
-- The body states the problem, then the change, then any consequence a user must know. "Before this change" or "Previously" marks the old behaviour.
+- The subject line is imperative, at most 72 characters, and names the fault or the feature as a user sees it. In a pull request of one commit, the subject is the pull request's title.
+- The body is one or two short paragraphs, wrapped at 72 columns. The first paragraph states the problem, with "Before this change" or "Previously" for the old behaviour. The second paragraph states the change, and any consequence a user must know. A third paragraph is an exception. A small change has a subject and no body.
 - A fix is named as a fix. A fix and preparation for later work go in separate paragraphs.
-- Leave out what the diff shows: where code moved, which functions changed, and how the mechanism works. Name a function only when the reader needs it to follow the problem.
-- Leave out testing details. A commit that changes how the code is tested, such as with a new stress test, says so in one sentence.
-- Leave out background: a precedent the change does not follow, an aside about another tool, commit hashes except the commit a sync names, version strings, and the developer's boards and machine.
-- A small change has a subject and no body. Most bodies are one to three short paragraphs, wrapped at 72 columns.
+- Leave out how the change works, where code moved, which functions changed, and commit hashes except the commit a sync names. Name a function only when the reader needs it to follow the problem.
+- Leave out testing. A commit that only adds or changes tests says so in its subject.
 
 Before:
 
@@ -59,5 +57,13 @@ After:
 Accept tabs between MSG fields
 
 The spec allows one or more spaces or tabs between
-fields. The parser accepted spaces only.
+fields. Previously, the parser accepted spaces only.
 ```
+
+### Pull request bodies
+
+A pull request body is for a maintainer who reads many pull requests. It has a Description section and a Testing section. Together they have about 170 words, and at most 300 for a change with several commits or a new option.
+
+- The **Description** states what a user saw or will see, then the cause, then what the change does. One sentence says why the change matters. It names a fix apart from preparation for later work. A question for the maintainers comes last, in the first person.
+- The **Testing** section names the test or example that shows the change and fails without it, and states what was not tested. It names each chip by its short name. Leave out the checks CI runs, pass and run counts, tool versions, commit hashes, and a list of every new test.
+- Leave out tables, predictions about what was not tested, offers of follow-up work, rejected alternatives, and how the problem was found.

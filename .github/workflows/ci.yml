@@ -70,7 +70,7 @@ jobs:
       - name: Install the pinned toolchain and targets
         run: rustup toolchain install
       - name: Install nightly for the fuzzer
-        run: rustup toolchain install nightly-2026-10-11 --profile minimal
+        run: rustup toolchain install nightly-2026-11-24 --profile minimal
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-fuzz,cargo-hack,cargo-mutants

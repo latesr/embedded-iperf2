@@ -38,6 +38,10 @@ Write to the writing rules of ASD-STE100 Simplified Technical English, for an en
 - A page does not describe its own edit history, because git holds it. An ADR's History section is the one exception.
 - Never hard-wrap markdown. Put one line per paragraph, bullet, or table row.
 
+## Cut what the reader does not need
+
+In a page, rustdoc, or a comment, write only what the reader needs to use the code or to change it safely. Cut the rest: background, how a fault was found, the mechanism that the code shows, and what the reader's field already knows. Do not move the cut text to another page.
+
 ## Cut the commentary
 
 The most common fault is a fact followed by a sentence that comments on it. Cut the second sentence. State the fact, then stop.
@@ -45,7 +49,6 @@ The most common fault is a fact followed by a sentence that comments on it. Cut 
 - Do not write about the document, its purpose, or how to read it.
 - Do not assess the writing. Do not call anything honest, clear, or alarming.
 - Do not add a verdict or a conclusion that the reader draws from the fact before it.
-- Do not explain what the reader's field already knows.
 
 When someone says "cut the commentary", remove commentary from the whole draft, not only the quoted phrases. The prose check fails on the phrases that mark commentary, hedging, restating, idiom, and marketing, as `CHECKS.md` states.
 
