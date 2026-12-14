@@ -144,13 +144,13 @@ A reader refuses a length above 256. When a header is present, a reader also ref
 
 **W-13** The other fields of the burst header hold the sender's TCP statistics. The server writes 0xFFFFFFFF in `reverse_retry` at offset 36, and in each 4-byte field from offset 76 to 107. It writes 0 from offset 108 to 119, and fill in the other bytes.
 
-Rationale: A stock client prints 0xFFFFFFFF as -1, which marks a statistic as unknown, and prints zeros as measured values. A board does not measure these statistics.
+Rationale: The server writes 0xFFFFFFFF, not 0, because the crate does not measure these statistics, and a stock client prints 0xFFFFFFFF as unknown.
 
 ### The server report
 
 **W-11** The server report is 128 bytes. The prefix is zeros. `flags` at offset 16 is 0x88000000, without `EXTEND` (0x40000000). The transit statistics are zeros. Each 64-bit count is split into a high word and a low word.
 
-Rationale: Without `EXTEND`, a stock client prints only the counts, the duration, and the jitter of the report. A board then does not compute transit statistics that nothing prints.
+Rationale: The report leaves `EXTEND` clear because the crate does not compute the transit statistics, and a stock client prints them only when `EXTEND` is set.
 
 | Offset | Size | Field | Contents |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Rationale: Without `EXTEND`, a stock client prints only the counts, the duration
 
 **P-26** A close from the peer ends a TCP test with a report of the bytes so far, and is not an error. A server that the client closes before the whole test header has arrived ends the test with a protocol error. A reverse client closed before its header is out ends the test as refused (P-24).
 
-Rationale: A client in byte mode closes as soon as it has its bytes, and a stock server with `-t` closes the connection at its duration. A stock client then prints its final report, as at a normal end.
+Rationale: A close from the peer is not an error because a stock peer closes at the normal end of a TCP test. A reverse client in byte mode closes once its bytes arrive, and a server with `-t` closes at its duration.
 
 ### The client
 
@@ -213,11 +213,11 @@ Rationale: A client in byte mode closes as soon as it has its bytes, and a stock
 
 **P-12** A UDP server ends a test at a negative packet ID, and sends the server report of W-11. For each datagram that arrives within 250 ms of its last report, it sends the same report again, up to 9 reports.
 
-Rationale: The client repeats its end of the test until a report arrives, and the network can lose a report. A server that sent one report would leave that client to send all 200 ends of P-3.
+Rationale: The server sends its report again because the network can lose a report, and a client without one sends its end of the test again (P-3).
 
 **P-27** Once a UDP server's report has gone out, a datagram from another address and port ends the test, and the repeats of P-12 stop. The old client can then end without a server report (P-4).
 
-Rationale: A wait that only silence ends would make a test that starts within 250 ms of the last test lose its first datagrams.
+Rationale: That datagram ends the old test because a test that starts within 250 ms of the last report would otherwise lose its first datagrams.
 
 **P-13** A server refuses a test when the test header asks for a mode outside v1, or has a length that W-7 refuses. A header for a mode outside v1 has one of these:
 
@@ -230,7 +230,7 @@ A TCP server closes the connection. A UDP server ignores the flow.
 
 **P-14** A server runs one test at a time. It refuses a TCP connection, or ignores a UDP flow, that starts while a test runs. A UDP test that waits after its report, as P-12 states, is not running.
 
-Rationale: A stock server runs tests from several clients at once. This crate runs one, because the caller lends the buffers of one test, and a second test on the same link would change the first test's result.
+Rationale: The server runs one test at a time because the caller lends it the socket and the buffer for one test.
 
 **P-15** When the caller gave a server a duration, the server ends a test at that duration from its first byte. It does so in every state until its final report, whether or not the end of the test arrived.
 
@@ -246,7 +246,7 @@ Rationale: A stock server runs tests from several clients at once. This crate ru
 
 **P-18** A sender writes its own monotonic time to the prefix.
 
-Rationale: Jitter compares differences of transit time, so the two clocks do not need to agree. A sender that wrote the time of day would need a clock that a board does not have.
+Rationale: The sender writes a monotonic time, not the time of day, because a board often does not have a time-of-day clock. Jitter uses only the changes in transit time, so the two clocks do not need to agree.
 
 **P-19** When the caller sets an interval, the client and the server each report the bytes of each interval that ends while data moves. An empty interval is reported too. Bytes count toward the interval they arrived in. A test that ends inside an interval reports that last part before its final report. A UDP receiver adds the lost, out-of-order, and datagram counts and the jitter of the interval.
 
@@ -262,17 +262,17 @@ Rationale: Jitter compares differences of transit time, so the two clocks do not
 
 **D-10** When a UDP send of the `std` driver fails 1,000 times in a row, 1 ms apart, the run fails with the socket's error.
 
-Rationale: A host refuses a UDP send for a moment when its socket buffer is full, so one failed send does not end a run.
+Rationale: The driver tries a failed send again because a host refuses a UDP send for a moment when its socket buffer is full.
 
 **D-13** A UDP send of the `std` driver that fails because the peer is gone counts as sent.
 
-Rationale: The datagram is lost, as the network can lose any datagram. A refused send as an error would end a test that the server has not started to listen for.
+Rationale: A refused send counts as sent, not as an error, because its datagram is lost, and a lost datagram does not end a test.
 
 **D-3** The `embassy-net` feature adds an async driver that runs a client or a server over an embassy-net stack. The caller supplies the stack and every buffer.
 
 **D-8** When a UDP send of the `embassy-net` driver finds no space in the socket's buffer for 1 s, the run fails with `Error::SendTimedOut`.
 
-Rationale: With the link down, the stack keeps a datagram without an error, so a run without the limit never ends. A send counted as lost would report bytes that never left.
+Rationale: The run fails because the stack keeps a datagram to an address that ARP does not resolve, and does not report an error. The driver does not count the datagram as lost, because the report would then hold bytes that never left the stack.
 
 **D-9** When the server does not accept a TCP connection of the `embassy-net` driver within 5 s, `run_tcp_client` fails with `Error::Connect`.
 
@@ -284,7 +284,7 @@ Rationale: With the link down, the stack keeps a datagram without an error, so a
 
 **D-11** A datagram from another address and port that ends a test, as P-27 states, is the first datagram that the driver passes to the next server. The `embassy-net` driver keeps it in a stash that the caller lends. A datagram longer than the stash is lost.
 
-Rationale: A datagram cut to the length of the stash would make the next test count part of a datagram as a whole one.
+Rationale: A datagram longer than the stash is lost, not cut to fit, because the next test would count a part as a whole datagram.
 
 **D-12** After a server refuses a flow, the driver drops the later datagrams of that flow, and does not start a new server for each.
 

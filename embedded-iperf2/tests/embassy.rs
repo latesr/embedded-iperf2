@@ -628,7 +628,7 @@ fn a_tcp_client_gives_up_on_a_server_that_does_not_answer_after_5_s() {
 #[test]
 fn a_udp_client_whose_datagrams_cannot_leave_ends_with_an_error_after_a_second() {
     // No host on the link has this address, so ARP never resolves. smoltcp then keeps every datagram in the
-    // socket's buffer, as it does when the link is down.
+    // socket's buffer.
     let nobody = Ipv4Address::new(10, 0, 0, 9);
     run(async move |net| {
         let mut buffers = UdpBuffers::with_send_buffer(1024);
