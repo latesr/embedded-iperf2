@@ -11,10 +11,9 @@
 //!   and the jitter `J` updates as `J += (D - J) / 16`. A late datagram does not update the jitter.
 //! - The final report holds the mean of the running jitter values.
 //!
-//! Jitter is kept in integer nanoseconds rather than the stock `double` seconds, so a board without an FPU does
-//! not pay for soft floats on every datagram. The last transit time stays across interval reports, as in RFC
-//! 1889. A stock server copies its transit statistics at each interval, so the first jitter update of an
-//! interval can differ between the two. The counts do not depend on it.
+//! Jitter is kept in integer nanoseconds, not the stock `double` seconds (ADR-0002). The last transit time stays
+//! across interval reports, as in RFC 1889. A stock server copies its transit statistics at each interval, so the
+//! first jitter update of an interval can differ between the two. The counts do not depend on it.
 //!
 //! See <https://sourceforge.net/p/iperf2/code/ci/74d4b55321b9e7827c6567f3e48ae024ba3417c8/tree/src/Reporter.c#l1406>
 //! and <https://sourceforge.net/p/iperf2/code/ci/74d4b55321b9e7827c6567f3e48ae024ba3417c8/tree/src/Reporter.c#l887>.
